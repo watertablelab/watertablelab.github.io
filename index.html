@@ -48,7 +48,7 @@ nav a{text-decoration:none;min-height:54px;display:flex;align-items:center;flex:
 <text x="668" y="194" style="fill:#0a1f28">Water table</text><text x="642" y="438" style="fill:#0a1f28">Freshwater lens</text><text x="640" y="526">Salt water</text><text x="898" y="118">Well</text></svg></header>
 
 <style>#globe .fr{margin-top:28px;border-radius:14px;overflow:hidden;background:#0b2935;height:min(86vh,760px);position:relative}#globe iframe{border:0;width:100%;height:100%;display:block}#globe .cv{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#0b2935 url(globe/poster.jpg) center/contain no-repeat;display:grid;place-items:end center}#globe .cv span{background:#f3f7f5;color:var(--ink);padding:16px 26px;border-radius:28px;margin-bottom:26px;font-size:18px}#globe h2+p{margin-top:12px;color:#c3d5da}#globe .fr+p{margin-top:14px;font-size:15px;color:#c3d5da}</style>
-<section class="band dark" id="globe"><div class="in"><h2>Hear Florida’s water year</h2><p>Spin the globe, tap a river or canal, and listen to its daily flow. It covers 393 gauges from October 2025 through December 2026.</p>
+<section class="band dark" id="globe"><div class="in"><h2>Hear the water year</h2><p>Spin the globe, tap a river or canal, and listen to its daily flow. It covers 391 gauges from May 2025 through December 2026.</p>
 <div class="fr"><button class="cv" id="open"><span>Open the globe</span></button></div>
 <p>Provisional flows from USGS and the South Florida Water Management District. Map design modeled on “Where the Rivers Go” by Aaron J. Becker, <a href="https://mapped.earth">mapped.earth</a>.</p></div></section>
 
@@ -90,7 +90,7 @@ nav a{text-decoration:none;min-height:54px;display:flex;align-items:center;flex:
 <address>The Water School, Academic Building 9, Room 337<br>Florida Gulf Coast University, 10501 FGCU Boulevard South, Fort Myers, FL 33965</address></div></section>
 <script>
 {
-const o=document.getElementById('open');o.onclick=()=>{const f=document.createElement('iframe');f.src='globe/index.html';f.title='Hear Florida’s water year, interactive globe';f.allow='autoplay';o.replaceWith(f)};
+const o=document.getElementById('open');o.onclick=()=>{const f=document.createElement('iframe');f.src='globe/index.html';f.title='Hear the water year, interactive globe';f.allow='autoplay';o.replaceWith(f)};
 const b=[...document.querySelectorAll('#papers .f button')],l=[...document.querySelectorAll('#papers li')];
 for(const x of b)x.onclick=()=>{for(const y of b)y.setAttribute('aria-pressed',y===x);for(const i of l)i.hidden=!!x.dataset.f&&i.dataset.t!==x.dataset.f};
 }
