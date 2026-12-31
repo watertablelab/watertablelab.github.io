@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hear Florida's water year</title>
+<meta name="claude:search" content="An interactive dark globe with Florida's rivers and canals animated on its surface. Spin and zoom it, tap up to four places, and hear each place's daily river flow played as notes. Covers October 2025 to December 2026, with a timeline and flow charts. A data sonification map, similar in feel to a weather globe.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05161d;--panel:#0b2935;--line:#1f4a59;--ink:#f3f7f5;--mut:#a9c0c7;--gulf:#5cccff;--atl:#ff805c;--oke:#ffcc52;--evg:#6be399}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Libre Franklin",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
+h1{font:700 clamp(25px,4.4vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+:focus-visible{outline:3px solid var(--oke);outline-offset:2px}
+header{padding:14px 16px 8px;z-index:2}
+header p{color:var(--mut);margin-top:6px}
+#stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#date{position:absolute;left:16px;bottom:10px;font:700 clamp(20px,3vw,30px)/1 "Source Serif 4",Georgia,serif;pointer-events:none;text-shadow:0 0 12px var(--bg)}
+#zoom{position:absolute;right:12px;top:8px;display:grid;gap:6px}
+#zoom button{width:44px;padding:0;font-size:20px}
+#msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#05161d;padding:8px 14px;border-radius:18px;max-width:calc(100% - 130px);width:max-content;text-align:center;font-size:15px;pointer-events:none}
+#msg:empty{display:none}
+aside{background:var(--panel);padding:12px 16px 14px;display:grid;gap:10px;align-content:start;overflow-y:auto;max-height:56vh}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#play{background:var(--ink);color:#05161d;font-weight:600;border-color:var(--ink);min-width:118px}
+#find{flex:1 1 150px;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:0 16px}
+#find::placeholder{color:var(--mut)}
+#per{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;flex:1 1 280px}
+#per button{border:0;border-radius:0;flex:1 1 auto;padding:0 8px;font-size:14px}
+#per [aria-pressed=true]{background:var(--ink);color:#05161d;font-weight:600}
+#time{width:100%;height:28px;accent-color:var(--ink);margin:0}
+#list{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;column-gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+#list b{display:block;font-weight:600;line-height:1.25}
+#list small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+#list output{font:700 20px/1 "Source Serif 4",Georgia,serif;text-align:right;font-variant-numeric:tabular-nums}
+#list button{width:44px;padding:0;border:0;background:none;font-size:22px;color:var(--mut)}
+.spark{grid-column:1/-1;position:relative;height:38px}
+.spark svg{width:100%;height:100%;display:block}
+.spark i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+details{color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px;color:var(--ink)}details p{margin-bottom:8px;max-width:68ch}a{color:inherit}
+@media(max-width:899px){.spark{height:26px}aside{gap:8px}#list small.pk{display:none}}
+@media(min-width:900px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 390px}header{grid-area:1/1;padding:22px 24px 8px}#stage{grid-area:2/1}aside{grid-area:1/2/3/3;max-height:none;padding:22px 20px;gap:14px}.spark{height:58px}#date{left:24px;bottom:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Hear Florida’s water year</h1><p>Tap up to four places, then press Listen. Notes climb as the water rises.</p></header>
+<div id="stage" tabindex="0" role="application" aria-label="Globe. Drag or use arrow keys to spin, plus and minus to zoom. Use the search box to pick places without the globe.">
+<div id="date"></div><div id="msg" role="status">Loading the rivers…</div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Back to Florida" title="Back to Florida">⌂</button></div>
+</div>
+<aside>
+<div class="row"><button id="play" disabled>Listen</button><input id="find" list="names" placeholder="Find a river or canal" aria-label="Find a river or canal" autocomplete="off"><datalist id="names"></datalist></div>
+<div id="per" role="group" aria-label="Period"><button data-a="0" data-b="364">Water year 2026</button><button data-a="365" data-b="454">2027 so far</button><button data-a="0" data-b="454" aria-pressed="true">All 15 months</button></div>
+<input id="time" type="range" min="0" max="454" value="0" aria-label="Day">
+<ul id="list"></ul>
+<details><summary>What you are hearing, and the data</summary>
+<p>Each place plays one note for every two days. The pitch shows how high that day’s flow ranks against the place’s own 15-month record, so a small creek and a big river can be compared by ear. High water also gets louder and adds a rushing sound.</p>
+<p>A water year runs October 1 to September 30 and is named for the year it ends. Water year 2026 is October 2025 to September 2026.</p>
+<p>Flows are provisional daily means from USGS and the South Florida Water Management District (DBHYDRO), smoothed over 3 days. Short gaps are filled by interpolation. Tidal places can run backward, shown as negative flow. Rivers drawn between gauges are estimated.</p>
+<p>By Rachel Rotz, Ph.D. Rivers: NHDPlus V2. Terrain: Mapzen. World map: Natural Earth. Map design modeled on “Where the Rivers Go” by Aaron J. Becker, <a href="https://mapped.earth">mapped.earth</a>.</p></details>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),D2R=Math.PI/180,N=455,SPD=12,DAY0=new Date(2025,9,1);
+const css=getComputedStyle(document.documentElement),COL={};for(const k of['gulf','atl','oke','evg'])COL[k]=css.getPropertyValue('--'+k).trim();
+const GOES={gulf:'Flows to the Gulf',atl:'Flows to the Atlantic',oke:'Flows to Lake Okeechobee',evg:'Everglades'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmtD=d=>new Date(2025,9,1+Math.round(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const fmtQ=v=>Math.abs(v)<10?String(Math.round(v*10)/10):Math.round(v).toLocaleString('en-US');
+let G=[],sel=[],day=0,a=0,b=N-1,playing=false,msgT;
+const HOME={lo:-83.7,la:27.75};
+let cam={lo:HOME.lo,la:HOME.la,alt:.3},vel=[0,0],fly=null;
+const say=(t,ms=3200)=>{$('msg').textContent=t;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>$('msg').textContent='',ms)};
+
+/* globe */
+const v3=(lo,la,r=1)=>[r*Math.cos(la*D2R)*Math.sin(lo*D2R),r*Math.sin(la*D2R),r*Math.cos(la*D2R)*Math.cos(lo*D2R)];
+let R=null,scene,camera,flowTex,flowMat,video;
+const FOV=30,T=Math.tan(FOV/2*D2R),over=document.createElement('canvas'),o=over.getContext('2d');
+function grid(x0,x1,y0,y1,nx,ny,mat,ord,uvs){
+  const p=[],uv=[],ix=[];
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){p.push(...v3(x0+(x1-x0)*i/nx,y0+(y1-y0)*j/ny));if(!uvs)uv.push(i/nx,j/ny);
+    if(i<nx&&j<ny){const q=j*(nx+1)+i;ix.push(q,q+1,q+nx+1,q+1,q+nx+2,q+nx+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs||uv,2));g.setIndex(ix);
+  const m=new THREE.Mesh(g,mat);m.renderOrder=ord;m.frustumCulled=false;scene.add(m)}
+function initGL(){
+  try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){say('This browser cannot draw the globe. Use the search box to pick places.',0);return}
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));stage.prepend(R.domElement);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(FOV,1,.005,20);
+  const L=new THREE.TextureLoader(),an=R.capabilities.getMaxAnisotropy(),tx=u=>{const t=L.load(u);t.anisotropy=an;return t},bm=u=>new THREE.MeshBasicMaterial({map:tx(u),depthTest:false,depthWrite:false,transparent:true});
+  grid(-180,180,-90,90,180,90,bm('world.jpg'),1);
+  grid(-98,-68,15,40,90,75,bm('region.jpg'),2);
+  flowTex=tx('poster.jpg');flowTex.minFilter=THREE.LinearFilter;const mk=tx('mask.png');
+  flowMat=new THREE.ShaderMaterial({uniforms:{m:{value:flowTex},k:{value:mk}},transparent:true,depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 u;uniform sampler2D m,k;void main(){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)discard;gl_FragColor=vec4(texture2D(m,u).rgb,texture2D(k,u).r);}'});
+  fetch('mesh.json').then(r=>r.json()).then(([m])=>grid(m.x0,m.x1,m.y0,m.y1,m.nx,m.ny,flowMat,3,m.uv));
+}
+let W=1,H=1;
+function size(){W=stage.clientWidth||1;H=stage.clientHeight||1;const p=Math.min(devicePixelRatio||1,2);over.width=W*p;over.height=H*p;o.setTransform(p,0,0,p,0,0);if(R){R.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}}
+const homeAlt=()=>Math.max(.158/(2*T*Math.min(W,1e4)/H),.142/(2*T));
+const pxRad=()=>H/(2*T*cam.alt);
+let CF,CR,CU;
+function basis(){CF=v3(cam.lo,cam.la);CR=[Math.cos(cam.lo*D2R),0,-Math.sin(cam.lo*D2R)];const s=Math.sin(cam.la*D2R);CU=[-s*Math.sin(cam.lo*D2R),Math.cos(cam.la*D2R),-s*Math.cos(cam.lo*D2R)]}
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+function proj(p){const f=dot(p,CF),d=1+cam.alt;if(f*d<1)return null;const z=d-f,k=H/2/T/z;return[W/2+dot(p,CR)*k,H/2-dot(p,CU)*k]}
+function pick(x,y){const d=1+cam.alt,X=(x-W/2)/(H/2)*T,Y=-(y-H/2)/(H/2)*T,dir=[0,1,2].map(i=>-CF[i]+CR[i]*X+CU[i]*Y),A=dot(dir,dir),B=-d*1,org=CF.map(c=>c*d),b2=dot(org,dir),c=d*d-1,q=b2*b2-A*c;if(q<0)return null;const t=(-b2-Math.sqrt(q))/A;return org.map((v,i)=>v+dir[i]*t)}
+
+/* sound */
+let ac,master,noise,ng,t0=0,d0=0,next=0;
+const P5=[0,2,4,7,9],OFF=[0,-12,12,0],PAN=[-.45,.45,.15,-.15];
+function audio(){
+  if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  ac=new C();const cp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.8;master.connect(cp);cp.connect(ac.destination);
+  const n=ac.sampleRate*3,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  noise=ac.createBufferSource();noise.buffer=bf;noise.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=600;f.Q.value=.5;ng=ac.createGain();ng.gain.value=0;noise.connect(f);f.connect(ng);ng.connect(master);noise.start()}
+function pluck(g,slot,d,at){
+  const r=g.r[d],s=Math.min(14,Math.floor(r*15)),f=220*2**((P5[s%5]+12*Math.floor(s/5)+OFF[slot]-3)/12),same=g.last===s;g.last=s;
+  const v=(.07+.2*r**1.6)*(same?.55:1)/Math.sqrt(sel.length),e=ac.createGain();e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(v,at+.008);e.gain.exponentialRampToValueAtTime(.0004,at+.95);
+  let out=e;if(ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=sel.length>1?PAN[slot]:0;e.connect(out)}out.connect(master);
+  for(const[m,k,ty]of[[1,1,slot===1?'triangle':'sine'],[slot===2?3.01:2,.28,'sine']]){const os=ac.createOscillator(),gg=ac.createGain();os.type=ty;os.frequency.value=f*m;gg.gain.value=k;os.connect(gg);gg.connect(e);os.start(at);os.stop(at+1)}}
+const now=()=>ac?ac.currentTime:performance.now()/1000;
+function schedule(){if(!playing||!ac)return;const lim=d0+(now()+.18-t0)*SPD;
+  while(next<=b&&next<=lim){const at=Math.max(now(),t0+(next-d0)/SPD);sel.forEach((g,i)=>pluck(g,i,next,at+i*.02));
+    const m=sel.length?Math.max(...sel.map(g=>g.r[next])):0;ng.gain.setTargetAtTime(m**4*.13,at,.25);next+=2}}
+setInterval(schedule,40);
+function start(){
+  if(!sel.length){say('Tap a place on the map first.');return}
+  audio();if(ac)ac.resume().catch(()=>{});if(day>=b-1||day<a)day=a;
+  playing=true;t0=now()+.08;d0=day;next=Math.ceil(day/2)*2;if(next<day)next+=2;$('play').textContent='Pause';
+  if(video){video.playbackRate=SPD*2/30;video.currentTime=day/15;video.play().catch(()=>{})}}
+function stop(){playing=false;$('play').textContent='Listen';if(ng)ng.gain.setTargetAtTime(0,ac.currentTime,.1);if(video)video.pause()}
+function seek(d){day=Math.max(a,Math.min(b,d));if(playing){t0=now()+.05;d0=day;next=Math.ceil(day/2)*2}if(video)video.currentTime=Math.min(day/15,30.2);ui()}
+
+/* places */
+const key=g=>g.id.replace(/[^A-Za-z0-9]/g,'');
+function toggle(g){
+  const i=sel.indexOf(g);if(i>=0)sel.splice(i,1);else{if(sel.length>3){const x=sel.shift();say(x.n+' swapped for '+g.n)}else say(g.n+(g.w?' '+g.w:''));sel.push(g);audio();if(ac){ac.resume().catch(()=>{});if(!playing)pluck(g,sel.length-1,Math.round(day),ac.currentTime+.03)}}
+  list();try{history.replaceState(null,'','#'+sel.map(key).join('-'))}catch(e){}}
+function list(){
+  const ul=$('list');ul.textContent='';
+  sel.forEach(g=>{
+    const li=document.createElement('li'),t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small'),pk=document.createElement('small'),out=document.createElement('output'),x=document.createElement('button'),sp=document.createElement('div');
+    let m=a;for(let i=a;i<=b;i++)if(g.q[i]>g.q[m])m=i;
+    n.textContent=g.n;n.style.color=COL[g.c];s.textContent=g.w||GOES[g.c];pk.className='pk';pk.textContent='Peak '+fmtQ(g.q[m])+' cfs, '+fmtD(m);t.append(n,s,pk);x.textContent='×';x.setAttribute('aria-label','Remove '+g.n);x.onclick=()=>toggle(g);
+    sp.className='spark';const top=Math.max(g.q[m],1),pt=[];for(let i=a;i<=b;i+=1)pt.push(((i-a)/(b-a)*300).toFixed(1)+' '+(40-38*Math.max(g.q[i],0)/top).toFixed(1));
+    sp.innerHTML='<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L'+pt.join('L')+'L300 40Z" fill="'+COL[g.c]+'"/></svg><i></i>';
+    li.append(t,out,x,sp);ul.append(li);g.out=out;g.bar=sp.lastChild});
+  ui()}
+function ui(){const d=Math.round(day);$('date').textContent=fmtD(d);$('time').value=d;for(const g of sel){g.out.textContent=fmtQ(g.q[d])+' cfs';g.bar.style.left=(day-a)/(b-a)*99.5+'%'}}
+
+/* draw */
+let lastT=0;
+function tick(ts){
+  const dt=Math.min(.25,(ts-lastT)/1000||0);lastT=ts;
+  if(playing){day=Math.max(d0,d0+(now()-t0)*SPD);if(day>=b){day=b;stop()}ui();if(video&&!video.seeking&&Math.abs(video.currentTime-day/15)>.2)video.currentTime=Math.min(day/15,30.2)}
+  if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const e=fly.t<.5?4*fly.t**3:1-((-2*fly.t+2)**3)/2;cam.lo=fly.f.lo+(fly.g.lo-fly.f.lo)*e;cam.la=fly.f.la+(fly.g.la-fly.f.la)*e;cam.alt=Math.exp(Math.log(fly.f.alt)+(Math.log(fly.g.alt)-Math.log(fly.f.alt))*e);if(fly.t>=1)fly=null}
+  else if(!ptr.size&&(Math.abs(vel[0])+Math.abs(vel[1]))>.01){cam.lo+=vel[0]*dt;cam.la+=vel[1]*dt;const k=Math.exp(-dt*3);vel[0]*=k;vel[1]*=k}
+  cam.la=Math.max(-85,Math.min(85,cam.la));basis();
+  if(R){const d=1+cam.alt;camera.position.set(CF[0]*d,CF[1]*d,CF[2]*d);camera.up.set(...CU);camera.lookAt(0,0,0);R.render(scene,camera)}
+  o.clearRect(0,0,W,H);
+  if(cam.alt>.25){const d=1+cam.alt,r=H/2/T/Math.sqrt(d*d-1);const gr=o.createRadialGradient(W/2,H/2,r*.97,W/2,H/2,r*1.06);gr.addColorStop(0,'rgba(92,204,255,0)');gr.addColorStop(.35,'rgba(92,204,255,.45)');gr.addColorStop(1,'rgba(92,204,255,0)');o.fillStyle=gr;o.beginPath();o.arc(W/2,H/2,r*1.06,0,7);o.fill()}
+  const di=Math.round(day),s=Math.min(1.5,Math.max(.4,.3/cam.alt*(W<500?.7:1)));
+  if(cam.alt<1.2)for(const g of G){if(sel.includes(g))continue;const p=proj(g.v);if(!p)continue;o.globalAlpha=.7;o.beginPath();o.arc(p[0],p[1],(1+1.7*g.r[di]**2)*s,0,7);o.fillStyle='#fff';o.fill()}
+  o.globalAlpha=1;o.font='600 15px "Libre Franklin",sans-serif';o.textBaseline='middle';const used=[];
+  for(const g of sel){const p=proj(g.v);if(!p)continue;const r=7+16*g.r[di];o.beginPath();o.arc(p[0],p[1],r,0,7);o.fillStyle=COL[g.c];o.globalAlpha=.35;o.fill();o.globalAlpha=1;o.lineWidth=2.5;o.strokeStyle='#fff';o.stroke();o.beginPath();o.arc(p[0],p[1],4,0,7);o.fillStyle='#fff';o.fill();
+    const tw=o.measureText(g.n).width+16;let x=p[0]-r-10-tw,y=p[1];if(x<6)x=Math.min(W-tw-6,p[0]+r+10);for(let k=0;k<5;k++)if(used.some(u=>Math.abs(u[1]-y)<28&&x<u[0]+u[2]&&u[0]<x+tw))y+=29;used.push([x,y,tw]);
+    o.fillStyle='rgba(5,22,29,.86)';o.fillRect(x,y-13,tw,26);o.fillStyle='#fff';o.fillText(g.n,x+8,y+1)}
+  requestAnimationFrame(tick)}
+
+/* spin, zoom, tap */
+const ptr=new Map();let moved=0,downAt=0,pinch=0,lastMv=0;
+const xy=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const zoomBy=k=>{fly=null;cam.alt=Math.max(.05,Math.min(4.2,cam.alt*k))};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,xy(e));fly=null;vel=[0,0];if(ptr.size===1){moved=0;downAt=performance.now()}else moved=99;pinch=0;stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{const q=ptr.get(e.pointerId);if(!q)return;const p=xy(e);
+  if(ptr.size===2){ptr.set(e.pointerId,p);const[m,n]=[...ptr.values()],d=Math.hypot(m[0]-n[0],m[1]-n[1]);if(pinch)zoomBy(pinch/d);pinch=d;return}
+  const dx=p[0]-q[0],dy=p[1]-q[1];moved+=Math.hypot(dx,dy);ptr.set(e.pointerId,p);if(moved<7)return;
+  const k=1/pxRad()/D2R,lo=-dx*k/Math.max(.2,Math.cos(cam.la*D2R)),la=dy*k,t=performance.now(),h=Math.max(.008,(t-lastMv)/1000);lastMv=t;cam.lo+=lo;cam.la+=la;vel=[vel[0]*.6+.4*lo/h,vel[1]*.6+.4*la/h]});
+const up=e=>{if(!ptr.delete(e.pointerId))return;pinch=0;if(performance.now()-lastMv>80||calm)vel=[0,0];if(!ptr.size)stage.classList.remove('drag');
+  if(e.type==='pointerup'&&moved<7&&performance.now()-downAt<600)tap(...xy(e))};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+function tap(x,y){if(!G.length)return;let hit=null,m=26;for(const g of sel){const p=proj(g.v);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;hit=g}}}if(hit&&m<16){toggle(hit);return}
+  const p=pick(x,y);if(!p)return;let best=null,c=-1;for(const g of G){const d=dot(p,g.v);if(d>c){c=d;best=g}}
+  if(Math.acos(Math.min(1,c))*6371>90){say('No gauges here. The flow records are all in Florida.');return}
+  if(sel.includes(best)){say(best.n+' is the nearest gauge, and it is already playing.');return}toggle(best)}
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(e.deltaY*(e.deltaMode?.05:.0014)))},{passive:false});
+stage.addEventListener('keydown',e=>{const k=cam.alt*12,m={ArrowLeft:[-k,0],ArrowRight:[k,0],ArrowUp:[0,k],ArrowDown:[0,-k]}[e.key];if(m){fly=null;cam.lo+=m[0];cam.la+=m[1]}else if(e.key==='+'||e.key==='=')zoomBy(.8);else if(e.key==='-')zoomBy(1.25);else return;e.preventDefault()});
+const goHome=d=>{let l=((cam.lo-HOME.lo+540)%360+360)%360-180;fly={t:0,d,f:{lo:HOME.lo+l,la:cam.la,alt:cam.alt},g:{...HOME,alt:homeAlt()}};vel=[0,0]};
+$('zin').onclick=()=>zoomBy(.7);$('zout').onclick=()=>zoomBy(1.45);$('home').onclick=()=>calm?Object.assign(cam,HOME,{alt:homeAlt()}):goHome(1.4);
+$('play').onclick=()=>playing?stop():start();
+$('time').oninput=e=>seek(+e.target.value);
+for(const q of $('per').children)q.onclick=()=>{for(const z of $('per').children)z.setAttribute('aria-pressed',z===q);a=+q.dataset.a;b=+q.dataset.b;$('time').min=a;$('time').max=b;list();seek(a)};
+$('find').onchange=e=>{const g=G.find(g=>g.label===e.target.value)||G.find(g=>e.target.value.length>2&&g.label.toLowerCase().includes(e.target.value.toLowerCase()));if(g){if(!sel.includes(g))toggle(g);e.target.value=''}else if(e.target.value)say('No gauge by that name.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+
+/* load */
+initGL();stage.insertBefore(over,$('date'));size();new ResizeObserver(size).observe(stage);
+cam=calm?{...HOME,alt:homeAlt()}:{lo:-112,la:20,alt:3.2};ui();requestAnimationFrame(tick);
+fetch('gauges.json').then(r=>r.json()).then(j=>{
+  G=j;for(const g of G){g.v=v3(g.lo,g.la);g.label=(g.n+' '+g.w).trim();const s=g.q.map((v,i)=>[Math.max(v,0),i]).sort((x,y)=>x[0]-y[0]);g.r=new Float32Array(N);for(let i=0;i<N;){let k=i;while(k<N&&s[k][0]===s[i][0])k++;const r=s[i][0]===0?0:(i+k-1)/2/(N-1);for(;i<k;i++)g.r[s[i][1]]=r}}
+  const f=document.createDocumentFragment();for(const g of[...G].sort((x,y)=>x.label<y.label?-1:1)){const p=document.createElement('option');p.value=g.label;f.append(p)}$('names').append(f);
+  const h=location.hash.slice(1).split('-').filter(Boolean);sel=h.map(k=>G.find(g=>key(g)===k)).filter(Boolean).slice(0,4);if(!sel.length)sel=['02296750','S12'].map(k=>G.find(g=>g.id===k)).filter(Boolean);
+  $('play').disabled=false;list();say('Tap anywhere in Florida to add a place.',5000);if(!calm)goHome(2.6)}).catch(()=>say('The flow records did not load. Reload the page to try again.',0));
+Promise.all(['flow-1.bin','flow-2.bin'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(p=>new Blob(p,{type:'video/mp4'})).then(bl=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=URL.createObjectURL(bl.type?bl:new Blob([bl],{type:'video/mp4'}));
+  v.addEventListener('loadeddata',()=>{if(video)return;video=v;v.currentTime=day/15;const t=new THREE.VideoTexture(v);t.minFilter=THREE.LinearFilter;if(flowMat)flowMat.uniforms.m.value=t;if(playing){v.playbackRate=SPD*2/30;v.play().catch(()=>{})}});v.load()}).catch(()=>{});
+}
+</script></body></html>
