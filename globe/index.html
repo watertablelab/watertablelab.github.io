@@ -5,7 +5,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Hear Florida’s water year"><meta property="og:description" content="Spin the globe, tap a river, and listen to 15 months of daily flow. By Rachel Rotz, Ph.D."><meta property="og:url" content="https://watertablelab.github.io/globe/"><meta property="og:image" content="https://watertablelab.github.io/globe/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="artifact-thumbnail" href="thumb.png">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Libre+Franklin:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#05161d;--panel:#0b2935;--line:#1f4a59;--ink:#f3f7f5;--mut:#a9c0c7;--gulf:#5cccff;--atl:#ff805c;--oke:#ffcc52;--evg:#6be399}
 *{box-sizing:border-box;min-width:0}
@@ -18,6 +18,7 @@ button{min-height:44px;border:1px solid var(--line);background:var(--panel);bord
 button:hover{border-color:var(--mut)}
 :focus-visible{outline:3px solid var(--oke);outline-offset:2px}
 header{padding:14px 16px 8px;z-index:2}
+header{display:flex;gap:14px;align-items:center}
 header p{color:var(--mut);margin-top:6px}
 #stage{position:relative;overflow:hidden;touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
@@ -29,7 +30,7 @@ header p{color:var(--mut);margin-top:6px}
 #msg:empty{display:none}
 aside{background:var(--panel);padding:12px 16px 14px;display:grid;gap:10px;align-content:start;overflow-y:auto;max-height:56vh}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#play{background:var(--ink);color:#05161d;font-weight:600;border-color:var(--ink);min-width:118px}
+#play{background:var(--ink);color:#05161d;font-weight:600;border-color:var(--ink);min-width:104px;min-height:52px;border-radius:26px;flex:none}
 #find{flex:1 1 150px;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:0 16px}
 #find::placeholder{color:var(--mut)}
 #per{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;flex:1 1 280px}
@@ -42,6 +43,8 @@ aside{background:var(--panel);padding:12px 16px 14px;display:grid;gap:10px;align
 #list small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
 #list output{font:700 20px/1 "Source Serif 4",Georgia,serif;text-align:right;font-variant-numeric:tabular-nums}
 #list button{width:44px;padding:0;border:0;background:none;font-size:22px;color:var(--mut)}
+#note{display:flex;justify-content:flex-end;align-items:flex-start;margin:-4px 0 -28px;color:var(--oke);font:600 25px/1 "Caveat","Segoe Print","Bradley Hand",cursive;pointer-events:none}#note[hidden]{display:none}
+#note span{transform:rotate(-3deg);padding-top:3px}#note svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-right:5px;flex:none}
 .spark{grid-column:1/-1;position:relative;height:38px}
 .spark svg{width:100%;height:100%;display:block}
 .spark i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
@@ -50,15 +53,16 @@ details{color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px;c
 @media(min-width:900px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 390px}header{grid-area:1/1;padding:22px 24px 8px}#stage{grid-area:2/1}aside{grid-area:1/2/3/3;max-height:none;padding:22px 20px;gap:14px}.spark{height:58px}#date{left:24px;bottom:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>Hear Florida’s water year</h1><p>Tap up to four places, then press Listen. Notes climb as the water rises.</p></header>
+<header><button id="play" disabled>Listen</button><div><h1>Hear Florida’s water year</h1><p>Tap up to four places, then press Listen. Notes climb as the water rises.</p></div></header>
 <div id="stage" tabindex="0" role="application" aria-label="Globe. Drag or use arrow keys to spin, plus and minus to zoom. Use the search box to pick places without the globe.">
 <div id="date"></div><div id="msg" role="status">Loading the rivers…</div>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Back to Florida" title="Back to Florida">⌂</button></div>
 </div>
 <aside>
-<div class="row"><button id="play" disabled>Listen</button><input id="find" list="names" placeholder="Find a river or canal" aria-label="Find a river or canal" autocomplete="off"><datalist id="names"></datalist></div>
+<div class="row"><input id="find" list="names" placeholder="Search for a stream" aria-label="Search for a stream" autocomplete="off"><datalist id="names"></datalist></div>
 <div id="per" role="group" aria-label="Period"><button data-a="0" data-b="364">Water year 2026</button><button data-a="365" data-b="454">2027 so far</button><button data-a="0" data-b="454" aria-pressed="true">All 15 months</button></div>
 <input id="time" type="range" min="0" max="454" value="0" aria-label="Day">
+<div id="note" hidden><span>remove a stream here</span><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><path d="M3 13C22 3 45 8 47 37M38 28C41 32 44 35 47 38C49 34 52 30 56 27"/></svg></div>
 <ul id="list"></ul>
 <details><summary>What you are hearing, and the data</summary>
 <p>Each place plays one note for every two days. The pitch shows how high that day’s flow ranks against the place’s own 15-month record, so a small creek and a big river can be compared by ear. High water also gets louder and adds a rushing sound.</p>
@@ -75,7 +79,7 @@ const GOES={gulf:'Flows to the Gulf',atl:'Flows to the Atlantic',oke:'Flows to L
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmtD=d=>new Date(2025,9,1+Math.round(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const fmtQ=v=>Math.abs(v)<10?String(Math.round(v*10)/10):Math.round(v).toLocaleString('en-US');
-let G=[],sel=[],day=0,a=0,b=N-1,playing=false,msgT;
+let noted=false,G=[],sel=[],day=0,a=0,b=N-1,playing=false,msgT;
 const HOME={lo:-83.7,la:27.75};
 let cam={lo:HOME.lo,la:HOME.la,alt:.3},vel=[0,0],fly=null;
 const say=(t,ms=3200)=>{$('msg').textContent=t;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>$('msg').textContent='',ms)};
@@ -142,10 +146,10 @@ function seek(d){day=Math.max(a,Math.min(b,d));if(playing){t0=now()+.05;d0=day;n
 /* places */
 const key=g=>g.id.replace(/[^A-Za-z0-9]/g,'');
 function toggle(g){
-  const i=sel.indexOf(g);if(i>=0)sel.splice(i,1);else{if(sel.length>3){const x=sel.shift();say(x.n+' swapped for '+g.n)}else say(g.n+(g.w?' '+g.w:''));sel.push(g);audio();if(ac){ac.resume().catch(()=>{});if(!playing)pluck(g,sel.length-1,Math.round(day),ac.currentTime+.03)}}
+  const i=sel.indexOf(g);if(i>=0){sel.splice(i,1);noted=true}else{if(sel.length>3){const x=sel.shift();say(x.n+' swapped for '+g.n)}else say(g.n+(g.w?' '+g.w:''));sel.push(g);audio();if(ac){ac.resume().catch(()=>{});if(!playing)pluck(g,sel.length-1,Math.round(day),ac.currentTime+.03)}}
   list();try{history.replaceState(null,'','#'+sel.map(key).join('-'))}catch(e){}}
 function list(){
-  const ul=$('list');ul.textContent='';
+  const ul=$('list');ul.textContent='';$('note').hidden=noted||!sel.length;
   sel.forEach(g=>{
     const li=document.createElement('li'),t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small'),pk=document.createElement('small'),out=document.createElement('output'),x=document.createElement('button'),sp=document.createElement('div');
     let m=a;for(let i=a;i<=b;i++)if(g.q[i]>g.q[m])m=i;
