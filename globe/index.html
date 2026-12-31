@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Hear Florida's water year</title>
-<meta name="claude:search" content="An interactive dark globe with Florida's rivers and canals animated on its surface. Spin and zoom it, tap up to four places, and hear each place's daily river flow played as notes. Covers October 2025 to December 2026, with a timeline and flow charts. A data sonification map, similar in feel to a weather globe.">
-<meta property="og:type" content="website"><meta property="og:title" content="Hear Florida’s water year"><meta property="og:description" content="Spin the globe, tap a river, and listen to 15 months of daily flow. By Rachel Rotz, Ph.D."><meta property="og:url" content="https://watertablelab.github.io/globe/"><meta property="og:image" content="https://watertablelab.github.io/globe/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>Hear the water year</title>
+<meta name="claude:search" content="An interactive dark globe with Florida's rivers and canals animated on its surface. Spin and zoom it, tap up to four places, and hear each place's daily river flow played as notes. Covers May 2025 to December 2026, with a timeline and flow charts. A data sonification map, similar in feel to a weather globe.">
+<meta property="og:type" content="website"><meta property="og:title" content="Hear the water year"><meta property="og:description" content="Spin the globe, tap a river, and listen to its daily flow. By Rachel Rotz, Ph.D."><meta property="og:url" content="https://watertablelab.github.io/globe/"><meta property="og:image" content="https://watertablelab.github.io/globe/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Libre+Franklin:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@ aside{background:var(--panel);padding:12px 16px 14px;display:grid;gap:10px;align
 #play{background:var(--ink);color:#05161d;font-weight:600;border-color:var(--ink);min-width:104px;min-height:52px;border-radius:26px;flex:none}
 #find{flex:1 1 150px;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:0 16px}
 #find::placeholder{color:var(--mut)}
-#per{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;flex:1 1 280px}
+#per{display:flex;min-height:46px;border:1px solid var(--line);border-radius:22px;overflow:hidden;flex:1 1 280px}
 #per button{border:0;border-radius:0;flex:1 1 auto;padding:0 8px;font-size:14px}
 #per [aria-pressed=true]{background:var(--ink);color:#05161d;font-weight:600}
 #time{width:100%;height:28px;accent-color:var(--ink);margin:0}
@@ -53,33 +53,33 @@ details{color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:32px;c
 @media(min-width:900px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 390px}header{grid-area:1/1;padding:22px 24px 8px}#stage{grid-area:2/1}aside{grid-area:1/2/3/3;max-height:none;padding:22px 20px;gap:14px}.spark{height:58px}#date{left:24px;bottom:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button id="play" disabled>Listen</button><div><h1>Hear Florida’s water year</h1><p>Tap up to four places, then press Listen. Notes climb as the water rises.</p></div></header>
+<header><button id="play" disabled>Listen</button><div><h1>Hear the water year</h1><p>Choose up to 4 places by clicking the location with the mouse, then press Listen.</p></div></header>
 <div id="stage" tabindex="0" role="application" aria-label="Globe. Drag or use arrow keys to spin, plus and minus to zoom. Use the search box to pick places without the globe.">
 <div id="date"></div><div id="msg" role="status">Loading the rivers…</div>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Back to Florida" title="Back to Florida">⌂</button></div>
 </div>
 <aside>
 <div class="row"><input id="find" list="names" placeholder="Search for a stream" aria-label="Search for a stream" autocomplete="off"><datalist id="names"></datalist></div>
-<div id="per" role="group" aria-label="Period"><button data-a="0" data-b="364">Water year 2026</button><button data-a="365" data-b="454">2027 so far</button><button data-a="0" data-b="454" aria-pressed="true">All 15 months</button></div>
-<input id="time" type="range" min="0" max="454" value="0" aria-label="Day">
+<div id="per" role="group" aria-label="Period"><button data-a="0" data-b="364" aria-pressed="true">Water year 2026</button><button data-a="365" data-b="607">2027 so far</button></div>
+<input id="time" type="range" min="0" max="364" value="0" aria-label="Day">
 <div id="note" hidden><span>remove a stream here</span><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><path d="M3 13C22 3 45 8 47 37M38 28C41 32 44 35 47 38C49 34 52 30 56 27"/></svg></div>
 <ul id="list"></ul>
 <details><summary>What you are hearing, and the data</summary>
-<p>Each place plays one note for every two days. The pitch shows how high that day’s flow ranks against the place’s own 15-month record, so a small creek and a big river can be compared by ear. High water also gets louder and adds a rushing sound.</p>
-<p>A water year runs October 1 to September 30 and is named for the year it ends. Water year 2026 is October 2025 to September 2026.</p>
+<p>Each place plays one note for every two days. The pitch shows how high that day’s flow ranks against the place’s own record since May 1, 2025, so a small creek and a big river can be compared by ear. High water also gets louder and adds a rushing sound.</p>
+<p>The water year follows the South Florida Water Management District. It runs May 1 to April 30 and is named for the year it ends. Water year 2026 is May 1, 2025 to April 30, 2026. “2027 so far” is May 1 to December 29, 2026.</p>
 <p>Flows are provisional daily means from USGS and the South Florida Water Management District (DBHYDRO), smoothed over 3 days. Short gaps are filled by interpolation. Tidal places can run backward, shown as negative flow. Rivers drawn between gauges are estimated.</p>
 <p>By Rachel Rotz, Ph.D. Rivers: NHDPlus V2. Terrain: Mapzen. World map: Natural Earth. Map design modeled on “Where the Rivers Go” by Aaron J. Becker, <a href="https://mapped.earth">mapped.earth</a>.</p></details>
 </aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),stage=$('stage'),D2R=Math.PI/180,N=455,SPD=12,DAY0=new Date(2025,9,1);
+const $=i=>document.getElementById(i),stage=$('stage'),D2R=Math.PI/180,N=608,SPD=12,DAY0=new Date(2025,4,1);
 const css=getComputedStyle(document.documentElement),COL={};for(const k of['gulf','atl','oke','evg'])COL[k]=css.getPropertyValue('--'+k).trim();
 const GOES={gulf:'Flows to the Gulf',atl:'Flows to the Atlantic',oke:'Flows to Lake Okeechobee',evg:'Everglades'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fmtD=d=>new Date(2025,9,1+Math.round(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const fmtD=d=>new Date(2025,4,1+Math.round(d)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const fmtQ=v=>Math.abs(v)<10?String(Math.round(v*10)/10):Math.round(v).toLocaleString('en-US');
-let noted=false,G=[],sel=[],day=0,a=0,b=N-1,playing=false,msgT;
+let noted=false,G=[],sel=[],day=0,a=0,b=364,playing=false,msgT;
 const HOME={lo:-83.7,la:27.75};
 let cam={lo:HOME.lo,la:HOME.la,alt:.3},vel=[0,0],fly=null;
 const say=(t,ms=3200)=>{$('msg').textContent=t;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>$('msg').textContent='',ms)};
@@ -141,7 +141,7 @@ function start(){
   playing=true;t0=now()+.08;d0=day;next=Math.ceil(day/2)*2;if(next<day)next+=2;$('play').textContent='Pause';
   if(video){video.playbackRate=SPD*2/30;video.currentTime=day/15;video.play().catch(()=>{})}}
 function stop(){playing=false;$('play').textContent='Listen';if(ng)ng.gain.setTargetAtTime(0,ac.currentTime,.1);if(video)video.pause()}
-function seek(d){day=Math.max(a,Math.min(b,d));if(playing){t0=now()+.05;d0=day;next=Math.ceil(day/2)*2}if(video)video.currentTime=Math.min(day/15,30.2);ui()}
+function seek(d){day=Math.max(a,Math.min(b,d));if(playing){t0=now()+.05;d0=day;next=Math.ceil(day/2)*2}if(video)video.currentTime=Math.min(day/15,40.46);ui()}
 
 /* places */
 const key=g=>g.id.replace(/[^A-Za-z0-9]/g,'');
@@ -164,7 +164,7 @@ function ui(){const d=Math.round(day);$('date').textContent=fmtD(d);$('time').va
 let lastT=0;
 function tick(ts){
   const dt=Math.min(.25,(ts-lastT)/1000||0);lastT=ts;
-  if(playing){day=Math.max(d0,d0+(now()-t0)*SPD);if(day>=b){day=b;stop()}ui();if(video&&!video.seeking&&Math.abs(video.currentTime-day/15)>.2)video.currentTime=Math.min(day/15,30.2)}
+  if(playing){day=Math.max(d0,d0+(now()-t0)*SPD);if(day>=b){day=b;stop()}ui();if(video&&!video.seeking&&Math.abs(video.currentTime-day/15)>.2)video.currentTime=Math.min(day/15,40.46)}
   if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const e=fly.t<.5?4*fly.t**3:1-((-2*fly.t+2)**3)/2;cam.lo=fly.f.lo+(fly.g.lo-fly.f.lo)*e;cam.la=fly.f.la+(fly.g.la-fly.f.la)*e;cam.alt=Math.exp(Math.log(fly.f.alt)+(Math.log(fly.g.alt)-Math.log(fly.f.alt))*e);if(fly.t>=1)fly=null}
   else if(!ptr.size&&(Math.abs(vel[0])+Math.abs(vel[1]))>.01){cam.lo+=vel[0]*dt;cam.la+=vel[1]*dt;const k=Math.exp(-dt*3);vel[0]*=k;vel[1]*=k}
   cam.la=Math.max(-85,Math.min(85,cam.la));basis();
@@ -208,12 +208,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)st
 /* load */
 initGL();stage.insertBefore(over,$('date'));size();new ResizeObserver(size).observe(stage);
 cam=calm?{...HOME,alt:homeAlt()}:{lo:-112,la:20,alt:3.2};ui();requestAnimationFrame(tick);
-fetch('gauges.json').then(r=>r.json()).then(j=>{
+fetch('gauges.json?v=2').then(r=>r.json()).then(j=>{
   G=j;for(const g of G){g.v=v3(g.lo,g.la);g.label=(g.n+' '+g.w).trim();const s=g.q.map((v,i)=>[Math.max(v,0),i]).sort((x,y)=>x[0]-y[0]);g.r=new Float32Array(N);for(let i=0;i<N;){let k=i;while(k<N&&s[k][0]===s[i][0])k++;const r=s[i][0]===0?0:(i+k-1)/2/(N-1);for(;i<k;i++)g.r[s[i][1]]=r}}
   const f=document.createDocumentFragment();for(const g of[...G].sort((x,y)=>x.label<y.label?-1:1)){const p=document.createElement('option');p.value=g.label;f.append(p)}$('names').append(f);
   const h=location.hash.slice(1).split('-').filter(Boolean);sel=h.map(k=>G.find(g=>key(g)===k)).filter(Boolean).slice(0,4);if(!sel.length)sel=['02296750','S12'].map(k=>G.find(g=>g.id===k)).filter(Boolean);
   $('play').disabled=false;list();say('Tap anywhere in Florida to add a place.',5000);if(!calm)goHome(2.6)}).catch(()=>say('The flow records did not load. Reload the page to try again.',0));
-Promise.all(['flow-1.bin','flow-2.bin'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(p=>new Blob(p,{type:'video/mp4'})).then(bl=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=URL.createObjectURL(bl.type?bl:new Blob([bl],{type:'video/mp4'}));
+Promise.all(['flow-1.bin','flow-2.bin','flow-3.bin'].map(u=>u+'?v=2').map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(p=>new Blob(p,{type:'video/mp4'})).then(bl=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=URL.createObjectURL(bl.type?bl:new Blob([bl],{type:'video/mp4'}));
   v.addEventListener('loadeddata',()=>{if(video)return;video=v;v.currentTime=day/15;const t=new THREE.VideoTexture(v);t.minFilter=THREE.LinearFilter;if(flowMat)flowMat.uniforms.m.value=t;if(playing){v.playbackRate=SPD*2/30;v.play().catch(()=>{})}});v.load()}).catch(()=>{});
 }
 </script></body></html>
